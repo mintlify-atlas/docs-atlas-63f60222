@@ -1,0 +1,232 @@
+---
+title: 'cookies'
+description: 'Manage HTTP cookies in Server Components'
+---
+
+## Overview
+
+The `cookies` function provides an API to read and write HTTP cookies in React Server Components. It returns an object with methods to get, set, and remove cookies during server-side rendering.
+
+## Import
+
+```javascript
+import { cookies } from '#cosmos-rsc/server';
+```
+
+## Usage
+
+```javascript
+import { cookies } from '#cosmos-rsc/server';
+
+export default function Page() {
+  const cookieStore = cookies();
+  
+  // Get a cookie value
+  const sessionId = cookieStore.get('session_id');
+  
+  // Set a cookie
+  cookieStore.set('user_preference', 'dark_mode', {
+    maxAge: 60 * 60 * 24 * 7, // 7 days
+    httpOnly: true,
+    secure: true,
+  });
+  
+  return <div>Cookie value: {sessionId}</div>;
+}
+```
+
+## API Reference
+
+### cookies()
+
+Returns a cookie store object with methods to interact with cookies.
+
+**Returns:** `CookieStore`
+
+---
+
+## CookieStore Methods
+
+### get(name)
+
+Retrieves the value of a cookie by name.
+
+<ParamField path="name" type="string" required>
+  The name of the cookie to retrieve
+</ParamField>
+
+**Returns:** `string | null` - The cookie value if found, otherwise `null`
+
+```javascript
+const cookieStore = cookies();
+const value = cookieStore.get('session_id');
+// Returns: "abc123" or null if not found
+```
+
+<Note>
+The `get` method checks both incoming cookies from the request and outgoing cookies that have been set during the current render.
+</Note>
+
+---
+
+### set(name, value, options)
+
+Sets a cookie with the specified name, value, and options.
+
+<ParamField path="name" type="string" required>
+  The name of the cookie to set
+</ParamField>
+
+<ParamField path="value" type="string" required>
+  The value to store in the cookie
+</ParamField>
+
+<ParamField path="options" type="object">
+  Cookie configuration options
+  
+  <Expandable title="options properties">
+    <ResponseField name="maxAge" type="number">
+      Maximum age of the cookie in seconds
+    </ResponseField>
+    
+    <ResponseField name="expires" type="Date">
+      Expiration date of the cookie
+    </ResponseField>
+    
+    <ResponseField name="path" type="string">
+      URL path for the cookie (defaults to "/")
+    </ResponseField>
+    
+    <ResponseField name="domain" type="string">
+      Domain for the cookie
+    </ResponseField>
+    
+    <ResponseField name="secure" type="boolean">
+      Whether the cookie should only be sent over HTTPS
+    </ResponseField>
+    
+    <ResponseField name="httpOnly" type="boolean">
+      Whether the cookie should be inaccessible to client-side JavaScript
+    </ResponseField>
+    
+    <ResponseField name="sameSite" type="'strict' | 'lax' | 'none'">
+      SameSite attribute for CSRF protection
+    </ResponseField>
+  </Expandable>
+</ParamField>
+
+**Returns:** `void`
+
+```javascript
+const cookieStore = cookies();
+
+// Simple cookie
+cookieStore.set('theme', 'dark');
+
+// Cookie with options
+cookieStore.set('session_token', 'xyz789', {
+  maxAge: 3600, // 1 hour
+  httpOnly: true,
+  secure: true,
+  sameSite: 'strict',
+});
+```
+
+<Warning>
+Cookies cannot be set during the RSC (React Server Components) render phase after the response has been sent to the client. Set cookies during the initial render or server actions only.
+</Warning>
+
+---
+
+### remove(name)
+
+Removes a cookie by name.
+
+<ParamField path="name" type="string" required>
+  The name of the cookie to remove
+</ParamField>
+
+**Returns:** `void`
+
+```javascript
+const cookieStore = cookies();
+cookieStore.remove('session_id');
+```
+
+<Note>
+This method removes the cookie from both incoming and outgoing cookie stores.
+</Note>
+
+---
+
+## Implementation Details
+
+### Render Phases
+
+COSMOS RSC manages cookies across different render phases:
+
+- **START**: Initial request handling
+- **SERVER_ACTION**: During server action execution (cookies can be set)
+- **RSC**: React Server Components rendering (cookies are read-only)
+
+### Cookie Storage
+
+The framework maintains two cookie stores:
+
+- **Incoming cookies**: Cookies received from the client request
+- **Outgoing cookies**: Cookies set during server-side rendering
+
+When you call `get()`, it checks outgoing cookies first, then falls back to incoming cookies.
+
+---
+
+## Examples
+
+### User Authentication
+
+```javascript
+import { cookies } from '#cosmos-rsc/server';
+
+export default function AuthenticatedPage() {
+  const cookieStore = cookies();
+  const authToken = cookieStore.get('auth_token');
+  
+  if (!authToken) {
+    return <div>Please log in</div>;
+  }
+  
+  return <div>Welcome back!</div>;
+}
+```
+
+### Setting Preferences
+
+```javascript
+import { cookies } from '#cosmos-rsc/server';
+
+export default function SettingsPage() {
+  const cookieStore = cookies();
+  
+  // Save user preference
+  cookieStore.set('language', 'en-US', {
+    maxAge: 60 * 60 * 24 * 365, // 1 year
+    path: '/',
+  });
+  
+  return <div>Settings saved</div>;
+}
+```
+
+### Logout Functionality
+
+```javascript
+import { cookies } from '#cosmos-rsc/server';
+
+export async function logoutAction() {
+  'use server';
+  
+  const cookieStore = cookies();
+  cookieStore.remove('auth_token');
+  cookieStore.remove('session_id');
+}
+```

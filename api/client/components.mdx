@@ -1,0 +1,302 @@
+---
+title: 'Client Components'
+description: 'Client-side components and utilities for COSMOS RSC'
+---
+
+# Client Components
+
+COSMOS RSC provides a set of client components for handling navigation transitions, slots, and errors.
+
+## NavigationTransition
+
+A component that wraps content to apply view transitions during navigation events.
+
+```jsx
+import { NavigationTransition } from 'cosmos-rsc/client';
+
+function Page() {
+  return (
+    <div>
+      <NavigationTransition>
+        <h1>My Page Title</h1>
+      </NavigationTransition>
+      <p>Other content...</p>
+    </div>
+  );
+}
+```
+
+### Props
+
+<ParamField name="children" type="ReactNode" required>
+  The content to wrap with navigation transitions.
+</ParamField>
+
+### Behavior
+
+The component automatically applies view transitions based on navigation type:
+
+- `navigation-back` - Applied when navigating backwards
+- `navigation-forward` - Applied when navigating forwards
+
+These transition types work with the browser's View Transition API to create smooth animations between pages.
+
+### Example with Multiple Transitions
+
+```jsx
+import { NavigationTransition } from 'cosmos-rsc/client';
+
+export default function Page() {
+  return (
+    <div className="container">
+      <NavigationTransition>
+        <header>
+          <h1>Welcome to My Site</h1>
+        </header>
+      </NavigationTransition>
+      
+      <main>
+        <NavigationTransition>
+          <section>
+            <h2>Featured Content</h2>
+            <p>This content will transition smoothly.</p>
+          </section>
+        </NavigationTransition>
+      </main>
+    </div>
+  );
+}
+```
+
+### CSS Transitions
+
+You can style the transitions using CSS:
+
+```css
+::view-transition-old(root) {
+  animation: fade-out 0.3s ease-out;
+}
+
+::view-transition-new(root) {
+  animation: fade-in 0.3s ease-in;
+}
+
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+```
+
+## Slot
+
+A component that renders content passed through the slot context. Used for rendering nested layouts and pages.
+
+```jsx
+import { Slot } from 'cosmos-rsc/client';
+
+function Layout({ children }) {
+  return (
+    <div>
+      <header>My App</header>
+      <main>
+        <Slot />
+      </main>
+      <footer>Footer</footer>
+    </div>
+  );
+}
+```
+
+### Usage
+
+The `Slot` component reads from the `SlotContext` and renders the current page content. It's automatically populated by the COSMOS RSC framework during navigation.
+
+<Note>
+  The `Slot` component must be used within a COSMOS RSC application context. It's typically used in layout components to define where child content should render.
+</Note>
+
+### Example Layout
+
+```jsx
+import { Slot } from 'cosmos-rsc/client';
+
+export default function RootLayout() {
+  return (
+    <html>
+      <head>
+        <title>My App</title>
+      </head>
+      <body>
+        <nav>
+          <a href="/">Home</a>
+          <a href="/about">About</a>
+        </nav>
+        <main>
+          <Slot />
+        </main>
+      </body>
+    </html>
+  );
+}
+```
+
+## ErrorBoundary
+
+A React error boundary component that catches JavaScript errors in child components and displays a fallback UI.
+
+```jsx
+import { ErrorBoundary } from 'cosmos-rsc/client';
+
+function App() {
+  return (
+    <ErrorBoundary fallback={<div>Something went wrong</div>}>
+      <MyComponent />
+    </ErrorBoundary>
+  );
+}
+```
+
+### Props
+
+<ParamField name="children" type="ReactNode" required>
+  The components to wrap with error boundary protection.
+</ParamField>
+
+<ParamField name="fallback" type="ReactNode">
+  Custom fallback UI to display when an error is caught. If not provided, displays a default error message.
+</ParamField>
+
+### Default Fallback
+
+When no `fallback` prop is provided, the error boundary displays:
+
+```jsx
+<div>
+  <h2>Something went wrong</h2>
+  <p>{error.message}</p>
+</div>
+```
+
+### Example with Custom Fallback
+
+```jsx
+import { ErrorBoundary } from 'cosmos-rsc/client';
+
+function CustomError({ error }) {
+  return (
+    <div className="error-container">
+      <h1>Oops!</h1>
+      <p>We encountered an unexpected error.</p>
+      <details>
+        <summary>Error details</summary>
+        <pre>{error.message}</pre>
+      </details>
+      <button onClick={() => window.location.reload()}>
+        Reload Page
+      </button>
+    </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <ErrorBoundary fallback={<CustomError />}>
+      <DataFetchingComponent />
+    </ErrorBoundary>
+  );
+}
+```
+
+### Nested Error Boundaries
+
+You can nest error boundaries to provide granular error handling:
+
+```jsx
+import { ErrorBoundary } from 'cosmos-rsc/client';
+
+export default function Dashboard() {
+  return (
+    <div>
+      <ErrorBoundary fallback={<div>Sidebar error</div>}>
+        <Sidebar />
+      </ErrorBoundary>
+      
+      <ErrorBoundary fallback={<div>Main content error</div>}>
+        <MainContent />
+      </ErrorBoundary>
+      
+      <ErrorBoundary fallback={<div>Widget error</div>}>
+        <Widgets />
+      </ErrorBoundary>
+    </div>
+  );
+}
+```
+
+### Error Recovery
+
+The error boundary captures errors during:
+
+- Rendering
+- Lifecycle methods
+- Constructors of child components
+
+<Warning>
+  Error boundaries do NOT catch errors in:
+  - Event handlers (use try-catch)
+  - Asynchronous code (use try-catch)
+  - Server-side rendering errors
+  - Errors thrown in the error boundary itself
+</Warning>
+
+### Example with Streaming
+
+```jsx
+import { Suspense } from 'react';
+import { ErrorBoundary } from 'cosmos-rsc/client';
+
+function LoadingFallback() {
+  return <div className="animate-pulse">Loading...</div>;
+}
+
+function ErrorFallback() {
+  return <div className="error">Failed to load data</div>;
+}
+
+export default function StreamingPage() {
+  return (
+    <div>
+      <h1>Streaming Data Demo</h1>
+      
+      <ErrorBoundary fallback={<ErrorFallback />}>
+        <Suspense fallback={<LoadingFallback />}>
+          <AsyncDataComponent />
+        </Suspense>
+      </ErrorBoundary>
+    </div>
+  );
+}
+```
+
+## SlotContext
+
+The underlying React context that provides slot content. Most applications should use the `Slot` component instead of accessing this context directly.
+
+```jsx
+import { SlotContext } from 'cosmos-rsc/client';
+import { use } from 'react';
+
+function CustomSlot() {
+  const content = use(SlotContext);
+  return <div>{content}</div>;
+}
+```
+
+<Note>
+  All client components are marked with `'use client'` directive and are designed to work seamlessly with React Server Components.
+</Note>

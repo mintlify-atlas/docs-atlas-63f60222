@@ -1,0 +1,65 @@
+---
+title: Introduction
+description: Learn about COSMOS RSC, a React Server Components framework showcasing React 19 features
+---
+
+# Introduction to COSMOS RSC
+
+COSMOS RSC is a React Server Components (RSC) template designed to showcase the features and capabilities of React 19 and Server Components. Built with a focus on modern web development patterns, it provides a solid foundation for building server-first React applications.
+
+<CardGroup cols={2}>
+  <Card title="React Server Components" icon="server" href="#react-server-components">
+    Build components that run exclusively on the server with direct access to databases and APIs
+  </Card>
+  <Card title="Streaming SSR" icon="water" href="#streaming-rendering">
+    Progressive page loading with server-side streaming and Suspense boundaries
+  </Card>
+  <Card title="File-system Routing" icon="folder-tree" href="#file-system-routing">
+    Intuitive routing based on your pages directory structure
+  </Card>
+  <Card title="Server Actions" icon="bolt" href="#server-actions">
+    Handle forms and mutations directly on the server without API endpoints
+  </Card>
+</CardGroup>
+
+## Key features
+
+### React Server Components
+
+COSMOS RSC implements React Server Components with webpack bundler, allowing you to build components that run exclusively on the server. This means you can:
+
+- Access server-side resources like databases and file systems directly
+- Keep sensitive data and API keys secure on the server
+- Reduce client-side JavaScript bundle size
+- Automatically code-split your application
+
+### Streaming rendering
+
+The framework supports server-side streaming rendering, enabling progressive page loading. Your users see content faster as the page streams in chunks while remaining interactive throughout the loading process.
+
+### File-system routing
+
+COSMOS RSC uses a basic file-system based routing system using the `pages` directory. Routes are automatically generated based on your file structure, making navigation intuitive and straightforward.
+
+### Server actions
+
+Handle form submissions and data mutations with server actions - functions that run securely on the server without requiring separate API endpoints. Server actions integrate seamlessly with React's form handling.
+
+### Client-side navigation
+
+The framework includes client-side navigation with a suspense-enabled router built on the modern [Navigation API](https://developer.mozilla.org/en-US/docs/Web/API/Navigation_API), providing smooth page transitions without full page reloads.
+
+### Pre-configured styling
+
+COSMOS RSC comes with Tailwind CSS pre-configured, allowing you to style your application with utility classes right out of the box.
+
+## Get started
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install COSMOS RSC and set up your development environment
+  </Card>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Build your first page with React Server Components
+  </Card>
+</CardGroup>

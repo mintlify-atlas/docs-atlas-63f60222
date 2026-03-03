@@ -1,80 +1,307 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick start
+description: Build your first page with COSMOS RSC and React Server Components
 ---
 
-## Get started in three steps
+# Quick start
 
-Get your documentation site running locally and make your first customization.
+This guide will walk you through creating your first page with COSMOS RSC, demonstrating React Server Components, streaming, and server actions.
 
-### Step 1: Set up your local environment
+## Create your first page
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<Steps>
+  <Step title="Create a new page file">
+    Create a new file in the `app/pages/` directory. The filename determines the route.
 
-### Step 2: Deploy your changes
+    ```jsx app/pages/hello.js
+    export default function Page() {
+      return (
+        <div className='mx-auto max-w-4xl px-4 py-12'>
+          <h1 className='mb-8 text-4xl font-bold'>Hello, COSMOS RSC!</h1>
+          <p className='text-gray-700'>Welcome to React Server Components.</p>
+        </div>
+      );
+    }
+    ```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    This page is now available at `/hello`. By default, all components are Server Components.
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="Add async data fetching">
+    Server Components can be async and fetch data directly without useEffect or separate API routes.
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```jsx app/pages/hello.js
+    // Simulated database call
+    async function fetchUserData() {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      return {
+        id: 1,
+        name: 'John Doe',
+        email: 'john@example.com',
+      };
+    }
 
-### Step 3: Go live
+    export default async function Page() {
+      const user = await fetchUserData();
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+      return (
+        <div className='mx-auto max-w-4xl px-4 py-12'>
+          <h1 className='mb-8 text-4xl font-bold'>Hello, {user.name}!</h1>
+          <p className='text-gray-700'>Email: {user.email}</p>
+        </div>
+      );
+    }
+    ```
+
+    <Note>
+    Server Components can directly access databases, file systems, and server-side APIs without exposing sensitive data to the client.
+    </Note>
+  </Step>
+
+  <Step title="Use server-only APIs">
+    Import server-only utilities like cookies directly in your Server Components.
+
+    ```jsx app/pages/hello.js
+    import { cookies } from '#cosmos-rsc/server';
+
+    async function fetchUserData() {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      return {
+        id: 1,
+        name: 'John Doe',
+        email: 'john@example.com',
+      };
+    }
+
+    export default async function Page() {
+      const user = await fetchUserData();
+      const cookieManager = cookies();
+      const lastVisit = cookieManager.get('last_visit');
+
+      return (
+        <div className='mx-auto max-w-4xl px-4 py-12'>
+          <h1 className='mb-8 text-4xl font-bold'>Hello, {user.name}!</h1>
+          <p className='text-gray-700'>Email: {user.email}</p>
+          {lastVisit && (
+            <p className='text-sm text-gray-500'>
+              Last visit: {new Date(lastVisit).toLocaleString()}
+            </p>
+          )}
+        </div>
+      );
+    }
+    ```
+  </Step>
+
+  <Step title="Add streaming with Suspense">
+    Use React Suspense to stream components progressively as data becomes available.
+
+    ```jsx app/pages/hello.js
+    import { Suspense } from 'react';
+    import { cookies } from '#cosmos-rsc/server';
+
+    async function SlowData({ delay, label }) {
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      return (
+        <div className='rounded bg-white p-4 shadow'>
+          <h3 className='font-medium'>{label}</h3>
+          <p>Data loaded after {delay}ms</p>
+        </div>
+      );
+    }
+
+    function LoadingCard() {
+      return (
+        <div className='animate-pulse rounded bg-gray-50 p-4 shadow'>
+          <div className='mb-2 h-4 w-1/4 rounded bg-gray-200'></div>
+          <div className='h-4 w-3/4 rounded bg-gray-200'></div>
+        </div>
+      );
+    }
+
+    export default function Page() {
+      return (
+        <div className='mx-auto max-w-4xl px-4 py-12'>
+          <h1 className='mb-8 text-4xl font-bold'>Streaming Demo</h1>
+          
+          <div className='grid gap-4'>
+            <Suspense fallback={<LoadingCard />}>
+              <SlowData delay={1000} label='Fast Component' />
+            </Suspense>
+
+            <Suspense fallback={<LoadingCard />}>
+              <SlowData delay={3000} label='Slow Component' />
+            </Suspense>
+          </div>
+        </div>
+      );
+    }
+    ```
+
+    <Info>
+    Each Suspense boundary streams independently, showing loading states until data is ready.
+    </Info>
+  </Step>
+
+  <Step title="Create a server action">
+    Server actions handle form submissions without needing API endpoints.
+
+    Create a new file for your server actions:
+
+    ```jsx app/actions/my-actions.js
+    'use server';
+
+    import { cookies } from '#cosmos-rsc/server';
+
+    export async function contactAction(formData) {
+      // Simulate server processing
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      const name = formData.get('name');
+      const email = formData.get('email');
+      const message = formData.get('message');
+
+      // Simple validation
+      if (!name || !email || !message) {
+        return { success: false };
+      }
+
+      // Store submission timestamp in cookie
+      const cookieManager = cookies();
+      cookieManager.set('last_submission', new Date().toISOString(), {
+        maxAge: 24 * 60 * 60, // 24 hours
+        path: '/',
+      });
+
+      console.log('Contact form submitted:', { name, email, message });
+
+      return { success: true };
+    }
+    ```
+
+    <Warning>
+    Server action files must include `'use server'` at the top to mark them as server-only.
+    </Warning>
+  </Step>
+
+  <Step title="Create a form with server action">
+    Use your server action in a form. You can also create a client component for enhanced UX.
+
+    First, create a submit button component:
+
+    ```jsx app/components/submit-button.js
+    'use client';
+
+    import { useFormStatus } from 'react-dom';
+
+    export function SubmitButton({ children, ...props }) {
+      const { pending } = useFormStatus();
+
+      return (
+        <button
+          type='submit'
+          disabled={pending}
+          className='rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700'
+          {...props}
+        >
+          {pending ? 'Submitting...' : children}
+        </button>
+      );
+    }
+    ```
+
+    Then use it in your page:
+
+    ```jsx app/pages/contact.js
+    import { contactAction } from '../actions/my-actions';
+    import { SubmitButton } from '../components/submit-button';
+
+    export default function ContactPage() {
+      return (
+        <div className='mx-auto max-w-4xl px-4 py-12'>
+          <h1 className='mb-8 text-3xl font-bold'>Contact Form</h1>
+
+          <form action={contactAction} className='max-w-lg space-y-4'>
+            <div>
+              <label htmlFor='name' className='block text-sm font-medium'>
+                Name
+              </label>
+              <input
+                type='text'
+                id='name'
+                name='name'
+                className='mt-1 block w-full rounded-md border px-4 py-2'
+              />
+            </div>
+
+            <div>
+              <label htmlFor='email' className='block text-sm font-medium'>
+                Email
+              </label>
+              <input
+                type='email'
+                id='email'
+                name='email'
+                className='mt-1 block w-full rounded-md border px-4 py-2'
+              />
+            </div>
+
+            <div>
+              <label htmlFor='message' className='block text-sm font-medium'>
+                Message
+              </label>
+              <textarea
+                id='message'
+                name='message'
+                rows={4}
+                className='mt-1 block w-full rounded-md border px-4 py-2'
+              />
+            </div>
+
+            <SubmitButton>Submit</SubmitButton>
+          </form>
+        </div>
+      );
+    }
+    ```
+
+    <Note>
+    The `SubmitButton` uses `'use client'` to access React hooks like `useFormStatus`, while the form and page remain Server Components.
+    </Note>
+  </Step>
+
+  <Step title="Run your application">
+    Start the development server to see your pages in action:
+
+    ```bash
+    NODE_ENV=development npm start
+    ```
+
+    Visit your pages:
+    - `http://localhost:3000/hello` - Your first page
+    - `http://localhost:3000/contact` - Contact form with server action
+
+    <Info>
+    The server automatically rebuilds when you make changes to your code.
+    </Info>
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
+Now that you've created your first pages, explore more features:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Routing" icon="route" href="/core-concepts/routing">
+    Learn about file-system based routing and navigation
+  </Card>
+  <Card title="Server Components" icon="server" href="/core-concepts/server-components">
+    Deep dive into React Server Components
+  </Card>
+  <Card title="Server Actions" icon="bolt" href="/core-concepts/server-actions">
+    Master server actions for forms and mutations
+  </Card>
+  <Card title="Styling" icon="palette" href="/guides/styling">
+    Customize your application with Tailwind CSS
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
