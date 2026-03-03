@@ -12,7 +12,9 @@ The router provides client-side navigation capabilities in COSMOS RSC applicatio
 A React hook that returns the router instance for programmatic navigation.
 
 ```jsx
-import { useRouter } from 'cosmos-rsc/client';
+'use client';
+
+import { useRouter } from '../../core/client/exports.js';
 
 function MyComponent() {
   const router = useRouter();
@@ -55,8 +57,10 @@ Ensure your component is rendered within the COSMOS RSC application context.
 The underlying React context that provides the router instance. Most applications should use the `useRouter` hook instead of accessing this context directly.
 
 ```jsx
-import { RouterContext } from 'cosmos-rsc/client';
+'use client';
+
 import { use } from 'react';
+import { RouterContext } from '../../core/client/components/router-context.js';
 
 function MyComponent() {
   const router = use(RouterContext);
@@ -98,7 +102,9 @@ If the Navigation API is not available, navigation will fall back to standard li
 ### Basic Navigation
 
 ```jsx
-import { useRouter } from 'cosmos-rsc/client';
+'use client';
+
+import { useRouter } from '../../core/client/exports.js';
 
 function Navigation() {
   const router = useRouter();
@@ -122,7 +128,9 @@ function Navigation() {
 ### Conditional Navigation
 
 ```jsx
-import { useRouter } from 'cosmos-rsc/client';
+'use client';
+
+import { useRouter } from '../../core/client/exports.js';
 
 function LoginButton({ isAuthenticated }) {
   const router = useRouter();
@@ -142,8 +150,10 @@ function LoginButton({ isAuthenticated }) {
 ### Navigation with State
 
 ```jsx
-import { useRouter } from 'cosmos-rsc/client';
+'use client';
+
 import { useState } from 'react';
+import { useRouter } from '../../core/client/exports.js';
 
 function SearchForm() {
   const router = useRouter();

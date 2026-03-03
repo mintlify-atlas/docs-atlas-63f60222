@@ -12,7 +12,7 @@ COSMOS RSC provides a set of client components for handling navigation transitio
 A component that wraps content to apply view transitions during navigation events.
 
 ```jsx
-import { NavigationTransition } from 'cosmos-rsc/client';
+import { NavigationTransition } from '../components/navigation-transition';
 
 function Page() {
   return (
@@ -44,7 +44,7 @@ These transition types work with the browser's View Transition API to create smo
 ### Example with Multiple Transitions
 
 ```jsx
-import { NavigationTransition } from 'cosmos-rsc/client';
+import { NavigationTransition } from '../components/navigation-transition';
 
 export default function Page() {
   return (
@@ -97,7 +97,9 @@ You can style the transitions using CSS:
 A component that renders content passed through the slot context. Used for rendering nested layouts and pages.
 
 ```jsx
-import { Slot } from 'cosmos-rsc/client';
+'use client';
+
+import { Slot } from '../../core/client/components/slot-context.js';
 
 function Layout({ children }) {
   return (
@@ -123,7 +125,9 @@ The `Slot` component reads from the `SlotContext` and renders the current page c
 ### Example Layout
 
 ```jsx
-import { Slot } from 'cosmos-rsc/client';
+'use client';
+
+import { Slot } from '../../core/client/components/slot-context.js';
 
 export default function RootLayout() {
   return (
@@ -150,7 +154,9 @@ export default function RootLayout() {
 A React error boundary component that catches JavaScript errors in child components and displays a fallback UI.
 
 ```jsx
-import { ErrorBoundary } from 'cosmos-rsc/client';
+'use client';
+
+import { ErrorBoundary } from '../../core/client/components/error-boundary.js';
 
 function App() {
   return (
@@ -185,7 +191,9 @@ When no `fallback` prop is provided, the error boundary displays:
 ### Example with Custom Fallback
 
 ```jsx
-import { ErrorBoundary } from 'cosmos-rsc/client';
+'use client';
+
+import { ErrorBoundary } from '../../core/client/components/error-boundary.js';
 
 function CustomError({ error }) {
   return (
@@ -217,7 +225,9 @@ export default function Page() {
 You can nest error boundaries to provide granular error handling:
 
 ```jsx
-import { ErrorBoundary } from 'cosmos-rsc/client';
+'use client';
+
+import { ErrorBoundary } from '../../core/client/components/error-boundary.js';
 
 export default function Dashboard() {
   return (
@@ -257,8 +267,10 @@ The error boundary captures errors during:
 ### Example with Streaming
 
 ```jsx
+'use client';
+
 import { Suspense } from 'react';
-import { ErrorBoundary } from 'cosmos-rsc/client';
+import { ErrorBoundary } from '../../core/client/components/error-boundary.js';
 
 function LoadingFallback() {
   return <div className="animate-pulse">Loading...</div>;
@@ -288,14 +300,159 @@ export default function StreamingPage() {
 The underlying React context that provides slot content. Most applications should use the `Slot` component instead of accessing this context directly.
 
 ```jsx
-import { SlotContext } from 'cosmos-rsc/client';
+'use client';
+
 import { use } from 'react';
+import { SlotContext } from '../../core/client/components/slot-context.js';
 
 function CustomSlot() {
   const content = use(SlotContext);
   return <div>{content}</div>;
 }
 ```
+
+## SubmitButton
+
+A client component that displays a loading state during form submission using React's `useFormStatus` hook.
+
+```jsx
+'use client';
+
+import { SubmitButton } from '../components/submit-button';
+
+export default function MyForm() {
+  async function handleSubmit(formData) {
+    'use server';
+    // Process form data
+  }
+  
+  return (
+    <form action={handleSubmit}>
+      <input name="email" type="email" />
+      <SubmitButton>Submit</SubmitButton>
+    </form>
+  );
+}
+```
+
+### Props
+
+<ParamField name="children" type="ReactNode" required>
+  The button label/content to display.
+</ParamField>
+
+Additional props are spread to the underlying `<button>` element.
+
+### Behavior
+
+The component automatically:
+- Displays a loading spinner when the form is submitting
+- Disables the button during submission
+- Uses the `useFormStatus` hook to track form submission state
+
+### Implementation
+
+The SubmitButton uses a grid layout to smoothly transition between the loading spinner and button content:
+
+```jsx
+'use client';
+
+import { useFormStatus } from 'react-dom';
+
+export function SubmitButton({ children, ...props }) {
+  const { pending } = useFormStatus();
+
+  return (
+    <button
+      type='submit'
+      className='relative inline-grid place-items-center rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none'
+      disabled={pending}
+      {...props}
+    >
+      <span
+        aria-hidden='true'
+        className={`col-start-1 row-start-1 transition-opacity ${
+          pending ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        {/* Loading spinner */}
+      </span>
+
+      <span
+        className={`col-start-1 row-start-1 transition-opacity ${
+          pending ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
+        {children}
+      </span>
+    </button>
+  );
+}
+```
+
+<Note>
+  The SubmitButton must be used inside a form component. The `useFormStatus` hook only works within a form context.
+</Note>
+
+### Example with Server Actions
+
+```jsx
+'use client';
+
+import { SubmitButton } from '../components/submit-button';
+
+export default function ContactForm() {
+  async function submitContact(formData) {
+    'use server';
+    const name = formData.get('name');
+    const email = formData.get('email');
+    const message = formData.get('message');
+    
+    // Process the form data
+    console.log({ name, email, message });
+  }
+  
+  return (
+    <form action={submitContact} className="space-y-4">
+      <div>
+        <label htmlFor="name">Name</label>
+        <input
+          id="name"
+          name="name"
+          type="text"
+          required
+          className="w-full border rounded px-3 py-2"
+        />
+      </div>
+      
+      <div>
+        <label htmlFor="email">Email</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          className="w-full border rounded px-3 py-2"
+        />
+      </div>
+      
+      <div>
+        <label htmlFor="message">Message</label>
+        <textarea
+          id="message"
+          name="message"
+          required
+          className="w-full border rounded px-3 py-2"
+        />
+      </div>
+      
+      <SubmitButton>Send Message</SubmitButton>
+    </form>
+  );
+}
+```
+
+---
 
 <Note>
   All client components are marked with `'use client'` directive and are designed to work seamlessly with React Server Components.
