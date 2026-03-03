@@ -1,0 +1,84 @@
+{
+  "projectType": "framework",
+  "projectName": "COSMOS RSC",
+  "projectDescription": "A lightweight React Server Components framework with webpack bundler, streaming SSR, and file-system routing",
+  "theme": "aspen",
+  "primaryColor": "#0ea5e9",
+  "lightColor": "#38bdf8",
+  "darkColor": "#0284c7",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "installation", "quickstart"]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "core-concepts/architecture",
+              "core-concepts/routing",
+              "core-concepts/server-components",
+              "core-concepts/streaming",
+              "core-concepts/server-actions"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/project-structure",
+              "guides/building-pages",
+              "guides/client-navigation",
+              "guides/forms-and-actions",
+              "guides/styling"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/webpack-configuration",
+              "advanced/rsc-internals",
+              "advanced/custom-server"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Server API",
+            "pages": [
+              "api/server/cookies",
+              "api/server/render"
+            ]
+          },
+          {
+            "group": "Client API",
+            "pages": [
+              "api/client/router",
+              "api/client/components"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "React Server Components with webpack bundler",
+    "Server-side streaming rendering with Suspense",
+    "Client-side navigation using Navigation API",
+    "Server actions for form handling",
+    "File-system based routing",
+    "Built-in Tailwind CSS support"
+  ],
+  "publicApiSurface": [
+    "cookies (server API)",
+    "useRouter() hook",
+    "NavigationTransition component",
+    "Server actions pattern",
+    "File-system routing (/app/pages directory)"
+  ]
+}
